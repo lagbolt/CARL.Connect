@@ -24,6 +24,7 @@ from fcpl_shared.common import HTTP_HEADERS, create_resilient_session
 from fcpl_shared.search import search_request ;
 from fcpl_shared.account import (
     ListItem,
+    ListInfo,
     add_list_item,
     create_and_add,
     get_list_of_lists,
@@ -59,7 +60,7 @@ def get_resource_id_from_bid(s, bid: str) -> str|None:
 def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument('items', nargs='*', help='Items to be added to the list (optional)')
-    parser.add_argument("-d", "--destination", required=True, help="Destination list name (required)")
+    parser.add_argument("-d", "--destination", required=True, help="Destination list name or number (required)")
     parser.add_argument('-i', '--input', type=str, help='Input file name (optional)')
     parser.add_argument('-b', '--bid', action='store_true', help='Input values are bids not resource IDs')
     args = parser.parse_args()
@@ -73,8 +74,12 @@ def main():
         session.headers.update(HTTP_HEADERS)
         interactive_login(session)
 
-        lists = get_list_of_lists(session)
-        destination_list = find_list_by_name(lists, args.destination)
+        name_or_code = args.destination
+        if name_or_code.isdigit():
+            destination_list = ListInfo("NoName", name_or_code, 0)
+        else:
+            lists = get_list_of_lists(session)
+            destination_list = find_list_by_name(lists, args.destination)
 
         for item in args.items:
             if args.bid:
