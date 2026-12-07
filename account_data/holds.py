@@ -1,7 +1,7 @@
 #
 # Lists account holds with availability and hold queue information.
 #
-# Usage: python list_holds.py
+# Usage: python list_holds.py [-x]
 # Prompts interactively for the library account credentials.
 # Version: 0.5.0  11/20/2026
 #
@@ -13,6 +13,7 @@
 # carryonwilliams
 #
 
+import argparse
 import time
 
 from fcpl_shared.common import (
@@ -77,9 +78,12 @@ def hold_queue_length(s, resource_id, host_bib_id, resource_format):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('-x', action='store_true', help='Do not mask password input')
+    args = parser.parse_args()
     with create_resilient_session() as s:
         s.headers.update(HTTP_HEADERS)
-        interactive_login(s)
+        interactive_login(s, show_password=args.x)
 
         process_holds(s)
 

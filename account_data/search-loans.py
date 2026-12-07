@@ -1,7 +1,7 @@
 #
 # Search the user's loan history for entered words.
 #
-# Usage: python search-loans.py
+# Usage: python search-loans.py [-x]
 # Prompts for search words and treats them as if joined with AND.
 # Version: 0.5.0  11/20/2026
 # License: CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/
@@ -10,6 +10,8 @@
 # Edited by: Antigravity
 # Edited by ChatGPT.
 #
+
+import argparse
 
 from fcpl_shared.common import HTTP_HEADERS, create_resilient_session
 from fcpl_shared.account import ListItem, get_loan_history
@@ -26,10 +28,13 @@ def find_matches(matches, search_items):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('-x', action='store_true', help='Do not mask password input')
+    args = parser.parse_args()
 
     with create_resilient_session() as s:
         s.headers.update(HTTP_HEADERS)
-        interactive_login(s)
+        interactive_login(s, show_password=args.x)
         print("Login successful\nWait for loan history to be loaded ... ", end="", flush=True)
         loan_history = get_loan_history(s)
 

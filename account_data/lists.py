@@ -5,6 +5,7 @@
 #   -p, --print-lists       Print the list of lists
 #   -i, --print-items [LIST_NAME ...]  Print all lists' items or only named lists
 #   -t, --print-date-counts Print publication date counts
+#   -x                      Do not mask password input
 # Version: 0.5.0  11/20/2026
 # License: CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/
 # Author: Graeme Williams
@@ -34,6 +35,7 @@ def main():
         help="Print items for all lists, or only the named lists",
     )
     parser.add_argument('-t', '--print-date-counts', action='store_true', help="Print publication date counts")
+    parser.add_argument('-x', action='store_true', help='Do not mask password input')
     args = parser.parse_args()
 
     dates = Counter()  # count of publication dates
@@ -42,7 +44,7 @@ def main():
         s.headers.update(HTTP_HEADERS)
 
         # Step 1: Login
-        interactive_login(s)
+        interactive_login(s, show_password=args.x)
         print("Login successful\n")
 
         # Step 2: Get count of lists

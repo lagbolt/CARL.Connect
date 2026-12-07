@@ -1,7 +1,7 @@
 #
 # Copy items from one catalog list to another.
 #
-# Usage: python copy_list.py -s <source> -d <destination> [-e] [-c] [-l <limit>]
+# Usage: python copy_list.py -s <source> -d <destination> [-e] [-c] [-l <limit>] [-x]
 # Prompts interactively for the library account credentials.
 # Version: 0.5.0  11/20/2026
 # Edited by ChatGPT.
@@ -40,6 +40,7 @@ def parse_args():
         "-c", "--choose", action="store_true",
         help="Choose whether to copy each item",
     )
+    parser.add_argument("-x", action="store_true", help="Do not mask password input")
     args = parser.parse_args()
     if args.limit < 0:
         parser.error("--limit must be zero or greater")
@@ -64,7 +65,7 @@ def main():
 
     with create_resilient_session() as session:
         session.headers.update(HTTP_HEADERS)
-        interactive_login(session)
+        interactive_login(session, show_password=args.x)
 
         lists = get_list_of_lists(session)
         source = next(

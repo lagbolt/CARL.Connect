@@ -1,7 +1,7 @@
 #
 # Displays current loans, hold queue lengths, and availability.
 #
-# Usage: python current-loans.py
+# Usage: python current-loans.py [-x]
 # Prompts interactively for the library account credentials.
 # Version: 0.5.0  11/20/2026
 #
@@ -12,6 +12,8 @@
 # Graeme Williams  
 # carryonwilliams
 #
+
+import argparse
 
 from fcpl_shared.common import (
     HTTP_HEADERS,
@@ -45,9 +47,12 @@ def get_current_loans(s):
     return loans
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('-x', action='store_true', help='Do not mask password input')
+    args = parser.parse_args()
     with create_resilient_session() as s:
         s.headers.update(HTTP_HEADERS)
-        interactive_login(s)
+        interactive_login(s, show_password=args.x)
         current_loans = get_current_loans(s)
         print(f"Current loans: {len(current_loans)}")
         for loan in current_loans:

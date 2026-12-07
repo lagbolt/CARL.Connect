@@ -1,7 +1,7 @@
 #
 # Remove duplicate catalog items across the user's lists.
 #
-# Usage: python remove_duplicates.py [-d/--dryrun]
+# Usage: python remove_duplicates.py [-d/--dryrun] [-x]
 # Prompts interactively for the library account credentials.
 # Version: 0.5.0  11/20/2026
 # Edited by ChatGPT.
@@ -26,13 +26,14 @@ def main():
         "-d", "--dryrun", action="store_true",
         help="Report duplicate items without deleting them",
     )
+    parser.add_argument("-x", action="store_true", help="Do not mask password input")
     args = parser.parse_args()
 
     already_seen = set()
     removed_count = 0
     with create_resilient_session() as session:
         session.headers.update(HTTP_HEADERS)
-        interactive_login(session)
+        interactive_login(session, show_password=args.x)
         lists = get_list_of_lists(session)
 
         for list_info in lists:

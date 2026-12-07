@@ -1,7 +1,7 @@
 #
 #  Add items to a list.
 #
-#  Usage: python add_to_list.py -d <destination list name> [-i <input_file>] [-b] [item1 item2 ...]
+#  Usage: python add_to_list.py -d <destination list name> [-i <input_file>] [-b] [-x] [item1 item2 ...]
 #
 #  You can specify items on the command line, or in an input file, or both.
 #  If you specify both, the items from the command line will be added first.
@@ -63,6 +63,7 @@ def parse_args():
     parser.add_argument("-d", "--destination", required=True, help="Destination list name or number (required)")
     parser.add_argument('-i', '--input', type=str, help='Input file name (optional)')
     parser.add_argument('-b', '--bid', action='store_true', help='Input values are bids not resource IDs')
+    parser.add_argument('-x', action='store_true', help='Do not mask password input')
     args = parser.parse_args()
     return args
 
@@ -72,7 +73,7 @@ def main():
 
     with create_resilient_session() as session:
         session.headers.update(HTTP_HEADERS)
-        interactive_login(session)
+        interactive_login(session, show_password=args.x)
 
         name_or_code = args.destination
         if name_or_code.isdigit():
