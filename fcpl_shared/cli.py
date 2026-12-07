@@ -37,7 +37,7 @@ def count_phrase(n: int, singular: str, plural: str) -> str:
     return f"{n} {singular if n == 1 else plural}"
 
 
-def interactive_login(session):
+def interactive_login(session, show_password=False):
     """Prompt for account credentials and log in, raising if the user is missing."""
     username_or_barcode = input("Enter your username or barcode: ")
     if not username_or_barcode:
@@ -48,7 +48,10 @@ def interactive_login(session):
         if username_or_barcode.isdigit()
         else "Enter your password: "
     )
-    password = getpass.getpass(password_prompt, echo_char="*")
+    if show_password:
+        password = input(password_prompt)
+    else:
+        password = getpass.getpass(password_prompt, echo_char="*")
     login(session, username_or_barcode, password)
 
 
