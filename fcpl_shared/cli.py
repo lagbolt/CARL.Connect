@@ -10,6 +10,7 @@
 
 import subprocess
 import sys
+import getpass
 
 from .account import login
 
@@ -19,7 +20,7 @@ def configure_console():
     if sys.platform == "win32":
         subprocess.run("chcp 65001 >nul", shell=True)
     if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stdout.reconfigure(encoding="utf-8")   # type: ignore
 
 
 def print_terminal_header(program: str, version: str, inputfile: str, outputfile: str) -> None:
@@ -47,7 +48,7 @@ def interactive_login(session):
         if username_or_barcode.isdigit()
         else "Enter your password: "
     )
-    password = input(password_prompt)
+    password = getpass.getpass(password_prompt, echo_char="*")
     login(session, username_or_barcode, password)
 
 
