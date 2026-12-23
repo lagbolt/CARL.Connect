@@ -1,7 +1,8 @@
 # Account tools
 
-These command-line programs display and manage information from your account
-in the [FCPL catalog](https://catalog.fcpl.org/). Programs that access private
+These command-line programs display and manage information from the
+[FCPL catalog](https://catalog.fcpl.org/), some programs from public data
+and some from a private account. Programs that access private
 account data prompt for login credentials.
 
 These programs target FCPL by default. To target another catalog with a
