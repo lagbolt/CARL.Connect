@@ -8,6 +8,7 @@ fcpl_shared.egg-info/
 **/secrets.py
 **/*.db
 **/*.mrc
+**/*.bak
 
 WIP/
 oct26/

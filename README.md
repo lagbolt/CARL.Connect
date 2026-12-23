@@ -82,6 +82,7 @@ Programs for viewing and managing information in a library account.
 | `current-loans.py` | For each current loan, display author, title, hold number, and availability. |
 | `delete_loaned.py` | Removes from lists items that appear in loan history. |
 | `eresource-test.py` | Looks up a catalog resource and displays physical or e-resource availability. |
+| `generate-url.py` | Generates catalog URLs from BIDs, a CSV file, or search queries, with optional confirmation of each hit. |
 | `holds.py` | Displays account holds with availability and hold queue information. |
 | `lists.py` | Displays saved lists and can report their items and publication-date counts. |
 | `remove_duplicates.py` | Removes duplicate items across saved lists. |
