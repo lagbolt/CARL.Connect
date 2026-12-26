@@ -1,14 +1,14 @@
 #
 # Generate catalog URLs from BIDs or queries given on the command line, in a CSV file, or piped to stdin.
 #
-# Usage: python generate-url.py [-b <BID> | -i <file> | -q [<query>]] [-s] [-n <number>] [-c] [-e]
+# Usage: python generate-url.py [-b <BID> | -i <file> | -q [<query> ...]] [-s] [-n <number>] [-c] [-e]
 #
 #        -b, --bid           Numeric BID to look up (ignores -s)
 #        -i, --input         CSV file of BIDs (first column), or with -q, a text file of queries, one per line
-#        -q, --query         Search query to look up; with no value, read queries from -i or stdin
+#        -q, --query         One or more search queries to look up; with no value, read queries from -i or stdin
 #        -n, --number        Number of hits to consider per query (default 1; requires -q)
 #        -c, --confirm       Show each hit's title and author and ask whether to use it (requires -q; not with stdin)
-#        -s, --skip-header   Skip the first row of CSV or stdin input (ignored with -b and a single -q)
+#        -s, --skip-header   Skip the first row of CSV or stdin input (ignored with -b and inline -q)
 #        -e, --examples      Show example commands and exit
 #
 # With neither -b, -i nor -q, reads CSV or one BID per line from stdin.
@@ -39,8 +39,13 @@ Look up one BID:
 Look up BIDs from a CSV file, skipping its header row:
   python generate-url.py -i bids.csv -s
 
-Search for a title and show the first hit:
+Search for a title and show only the first hit:
   python generate-url.py -q "Tale of Two Cities"
+(You can do this with any query, not just titles.)
+
+Search for multiple titles, one after the other:
+  python generate-url.py -q "Tale of Two Cities" "Emma"
+(Again, you can use any queries, not just titles.)
 
 Search for a title, show the first 3 hits, and choose one:
   python generate-url.py -q "Tale of Two Cities" -n 3 -c
@@ -51,16 +56,16 @@ Look up each title in a file (one title per line):
 Same, with the titles piped in:
   cat titles.txt | python generate-url.py -q
 
-Skip a header line in the title file:
+Skip a header line in the input file:
   python generate-url.py -i titles.txt -q -s
 
 Save the links to a file. Prompts and messages go to the screen, not the file:
   python generate-url.py -i bids.csv -s > links.txt
 
 Notes:
-  At the -c prompt: y uses the item, n shows the next hit, s skips to the next title.
+  At the -c prompt: y uses the item, n shows the next hit, s skips to the next query, if any.
   -n and -c require -q.
-  -b and -q can't be combined. -q with a title can't be combined with -i.
+  -b and -q can't be combined. -q with queries can't be combined with -i.
   -c can't be used with piped input.
 """
 
@@ -155,14 +160,14 @@ def main():
     )
     source_group = parser.add_mutually_exclusive_group()
     source_group.add_argument("-b", "--bid", help="BID (bibliographic ID) to look up")
-    source_group.add_argument("-i", "--input", help="CSV file of BIDs (BID in the first column), or with -q, a text file of titles, one per line")
+    source_group.add_argument("-i", "--input", help="CSV file of BIDs (BID in the first column), or with -q, a text file of queries, one per line")
     parser.add_argument(
-        "-q", "--query", nargs="?", const=True, default=None,
-        help="Search for a title or other words; with no value, read searches from -i or piped input",
+        "-q", "--query", nargs="*", default=None,
+        help="Search for one or more queries; with no value, read searches from -i or piped input",
     )
     parser.add_argument(
         "-n", "--number", type=int,
-        help=f"How many search hits to consider per search, 1 to {HITS_PER_PAGE} (default 1; requires -q)",
+        help=f"How many search hits to consider per query, 1 to {HITS_PER_PAGE} (default 1; requires -q)",
     )
     parser.add_argument(
         "-c", "--confirm", action="store_true",
@@ -170,7 +175,7 @@ def main():
     )
     parser.add_argument(
         "-s", "--skip-header", action="store_true",
-        help="Skip the first row (a header line) of input (ignored with -b and a single -q)",
+        help="Skip the first row (a header line) of input (ignored with -b and inline -q)",
     )
     parser.add_argument("-e", "--examples", action="store_true", help="Show example commands and exit")
     args = parser.parse_args()
@@ -180,15 +185,15 @@ def main():
         return
 
     query_mode = args.query is not None
-    single_query = query_mode and args.query is not True
+    inline_queries = bool(args.query)
     if not query_mode and args.number is not None:
         parser.error("-n requires -q")
     if not query_mode and args.confirm:
         parser.error("-c requires -q")
     if query_mode and args.bid:
         parser.error("-q cannot be used with -b")
-    if single_query and args.input:
-        parser.error("-q with a query cannot be used with -i")
+    if inline_queries and args.input:
+        parser.error("-q with queries cannot be used with -i")
 
     count = 1
     if args.number is not None:
@@ -201,11 +206,10 @@ def main():
         count = args.number
 
     with ExitStack() as stack:
-        if single_query:
-            query_text = args.query.strip()  # type: ignore
-            if not query_text:
-                parser.error("-q needs a non-empty query")
-            values = [query_text]
+        if inline_queries:
+            values = [q.strip() for q in args.query]
+            if any(not q for q in values):
+                parser.error("-q needs non-empty queries")
         elif args.bid:
             bid_text = args.bid.strip()
             if not (bid_text.isascii() and bid_text.isdecimal()):
@@ -231,6 +235,8 @@ def main():
             if args.confirm:
                 parser.error("-c cannot be used with piped input")
             if sys.stdin.isatty():
+                if query_mode:
+                    parser.error("Provide queries after -q, use -i file, or pipe input to stdin.")
                 parser.error("Provide -b BID, -i file, or pipe input to stdin.")
             if query_mode:
                 values = read_queries(sys.stdin, parser, args.skip_header)
