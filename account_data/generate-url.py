@@ -88,15 +88,13 @@ def print_url(resource_id):
 
 def ask_hit(record):
     print(f"{record['shortTitle']} by {record['shortAuthor']}", file=sys.stderr)
-    while True:
-        print("Use this item? [y/n/s] ", file=sys.stderr, end="", flush=True)
-        answer = input().strip().casefold()
-        if answer in {"y", "yes"}:
-            return "y"
-        if answer in {"n", "no"}:
-            return "n"
-        if answer in {"s", "skip"}:
-            return "s"
+    print("Use this item? [y/n/s] ", file=sys.stderr, end="", flush=True)
+    ch =input().strip().casefold()[0:1]
+    while ch not in ("y", "n", "s"):
+        print("Enter y to accept, n to reject, or s to skip to the next query, if any: ", 
+              file=sys.stderr, end="", flush=True)
+        ch =input().strip().casefold()[0:1]
+    return ch
 
 
 def process_query(s, query, count, confirm):
